@@ -31,7 +31,14 @@ for (const name of files) regular(name);
 const html = readFileSync('index.html','utf8');
 check(html.includes('<title>Pioneer DataWorks |'), 'Wrong site or changed title. Verify repository and update the build checks.');
 check(html.split('href="' + login + '"').length === 3, 'Expected two Platform links to ' + login);
-check(html.includes('mailto:contact@thedatapioneer.com'), 'Review contact address');
+// The email copy button reads the visible address from this same link.
+const contact = 'contact@pioneerdataworks.com';
+const emailLink = html.match(/<a\b[^>]*\bhref=["']mailto:([^"']+)["'][^>]*>([^<]+)<\/a>/i);
+check(emailLink && emailLink[1] === contact && emailLink[2].trim() === contact,
+  'Use ' + contact + ' for both the email link and its visible text.');
+for (const profile of ['https://github.com/JoshuaBurnard', 'https://www.linkedin.com/in/JoshuaBurnard']) {
+  check(html.includes('href="' + profile + '"'), 'Check the public profile link to ' + profile);
+}
 check(!/<(?:form|base)\b/i.test(html), 'Review form or base element before deployment');
 const revised = html.replace(/\b(href|src)=(["'])([^"']+)\2/gi, (match, key, quote, value) => {
   if (/^(https:\/\/|#|mailto:)/i.test(value)) return match;
